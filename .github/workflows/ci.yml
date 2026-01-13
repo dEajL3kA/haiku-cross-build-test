@@ -1,0 +1,31 @@
+name: Rust CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  build-haikuos:
+    runs-on: ubuntu-latest
+    needs: []
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name && format('refs/tags/{0}', github.event.release.tag_name) || github.sha }}
+      - uses: cross-platform-actions/action@v0.32.0
+        with:
+          operating_system: haiku
+          version: 'r1beta5'
+          shell: bash
+          image_url: 'https://github.com/dEajL3kA/haiku-builder/releases/download/v1/haiku-r1beta5-x86-64.qcow2'
+          run: |
+            set -x
+            echo "---- begin ----"
+            cargo version
+            make --version
+            echo "---- end ----"
